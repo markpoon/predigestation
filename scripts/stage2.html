@@ -4,7 +4,7 @@ html,body{margin:0;height:100%;background:radial-gradient(circle at 0% 0%,#1e1f2
 #w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:700 22vw "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.02em;pointer-events:none}
 #c{position:fixed;inset:0}#c svg{width:100vw;height:100vh;display:block}
 .in{animation:in .35s ease-out both}@keyframes in{from{opacity:0;transform:translateY(12px)}}
-html.day,html.day body{background:radial-gradient(circle at 100% 0%,#ffffff 0%,#f2f3f5 55%,#e3e5e9 100%) fixed!important}html.day #w{color:#111}</style><script>(function(){function isDay(d){var h=d.getHours();return h>=7&&h<19;}window.DAY=isDay(new Date())||/[?&]day/.test(location.search);if(window.DAY)document.documentElement.className='day';})();</script></head><body><div id="c"></div><div id="w"></div><script>
+html.day,html.day body{background:radial-gradient(circle at 100% 0%,#ffffff 0%,#f2f3f5 55%,#e3e5e9 100%) fixed!important}html.day #w{color:#111}</style><script>(function(){function isDay(){return !matchMedia('(prefers-color-scheme: dark)').matches;}window.DAY=isDay()||/[?&]day/.test(location.search);if(window.DAY)document.documentElement.className='day';})();</script></head><body><div id="c"></div><div id="w"></div><script>
 // predigest stage v2. Everything arrives in the URL hash, so a chart costs only its data.
 // Words:  m=w&t=<epoch ms>&d=<seconds>&w=<words>
 // Chart:  m=c&c=line|bar|big&t=<title>&u=<subtitle>&x=<label,label>&s=<name~1,2,3;name~4,5,6>

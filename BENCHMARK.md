@@ -1,5 +1,34 @@
 # predigestation benchmarks
 
+## Voice timing, 2026-12-14
+
+Same method and lines, on macOS 27.2.1. The six test lines measured 0.17 to 0.19 s longer than on 2026-11-29 (the OS was upgraded in between, which may be why).
+
+| | Per-letter time `k` | Mean absolute error | Mean error |
+|---|---|---|---|
+| Before | 0.04232 | 0.15 s | +0.06 s |
+| After training | 0.04492 | 0.26 s | +0.20 s |
+
+Training made the score worse, so the value from before it was restored.
+
+## Voice timing, 2026-11-29
+
+Same method and lines as the run below. Just before it, speaking "It is 7:27 PM." had moved `k` from 0.04218 to 0.05931: the line took 1.91 s against 0.94 s expected. The likely cause is that the model counts a time or number by its characters, which are far fewer than the sounds spoken.
+
+| | Per-letter time `k` | Mean absolute error | Mean error |
+|---|---|---|---|
+| Before | 0.05931 | 1.19 s | +1.19 s |
+| After | 0.04309 | 0.28 s | +0.28 s |
+
+| Line | Actual (s) | Expected before (s) | Expected after (s) |
+|---|---|---|---|
+| All done. | 0.58 | 0.87 | 0.69 |
+| Here is the next chart. | 1.42 | 1.88 | 1.43 |
+| Costs fell for the third quarter in a row. | 2.22 | 3.24 | 2.42 |
+| Great question! Let me bring up the numbers for you. | 3.00 | 4.29 | 3.30 |
+| The team fixed the problem in under an hour, and no data was lost. | 3.49 | 5.16 | 3.87 |
+| That is the end of the report. Thank you for listening, and please ask me anything you like. | 4.91 | 7.33 | 5.57 |
+
 ## Voice timing, 2026-11-28
 
 How close `scripts/voice.pl est` comes to the real length of a spoken line.

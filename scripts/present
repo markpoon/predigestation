@@ -16,7 +16,7 @@ perl -0ne 'my $i=0; while(/<figure data-say="([^"]*)"[^>]*>(.*?)<figcaption/sg){
   print STDERR "$s\n"; print "<div class=\"sl\" id=\"s$i\">$g</div>"; $i++ }' "$REPORT" > "$D/.slides" 2> "$D/.says"
 N=$(wc -l < "$D/.says" | tr -d ' ')
 RSTYLE=$(perl -0ne 'print $1 if /<style>(.*?)<\/style>/s' "$REPORT")
-# 2. Build the presenter: light from 07:00 to 19:00 by this laptop's clock, dark otherwise.
+# 2. Build the presenter: light or dark, following the Mac's appearance.
 cat > "$OUT" <<EOF
 <!doctype html><html><head><meta charset="utf-8"><title>presenter</title><style>$RSTYLE</style><style>
 html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 0% 0%,#1e1f23 0%,#0c0c0e 55%,#000 100%) fixed;max-width:none;padding:0}
@@ -28,10 +28,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle
 .dark .red{fill:#ff5c5c}.dark .redS{stroke:#ff5c5c}.dark .lim{stroke:#f5b544}.dark .limT{fill:#f5b544}.dark .sep{stroke:#000}
 .dark .p0{fill:#5aa2ff}.dark .p1{fill:#3f7cd0}.dark .p2{fill:#2c5a96}.dark .p3{fill:#203f68}.dark .p4{fill:#172b45}
 </style></head><body>$(cat "$D/.slides")<script>
-function isDay(d){var h=d.getHours();return h>=7&&h<19;}
-function theme(){document.body.className=isDay(new Date())?'':'dark';}
+function isDay(){return !matchMedia('(prefers-color-scheme: dark)').matches;}
+function theme(){document.body.className=isDay()?'':'dark';}
 function show(){var i=+(location.hash.slice(1)||0);[].forEach.call(document.querySelectorAll('.sl'),function(e,k){e.className='sl'+(k===i?' on':'');});}
-theme();setInterval(theme,60000);window.addEventListener('hashchange',show);show();
+theme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);window.addEventListener('hashchange',show);show();
 </script></body></html>
 EOF
 t1=$(ms)
@@ -55,7 +55,7 @@ echo "$(date '+%F %T') {\"mode\":\"present\",\"report\":\"$(basename "$REPORT")\
     # Wait while reply is speaking (a minute at most, in case it was cut off).
     for _ in $(seq 300); do [ -f "$D/.interjecting" ] || break; sleep 0.2; done
     if [ $i -gt 0 ]; then
-      osascript -e "tell application \"Safari\" to set URL of current tab of (first window whose URL of current tab contains \"presenter.html\") to \"file://$OUT#$i\"" </dev/null >/dev/null 2>&1
+      osascript -e "tell application \"Safari\" to set URL of current tab of window id $WID to \"file://$OUT#$i\"" </dev/null >/dev/null 2>&1
     fi
     s0=$(ms); say -v Daniel -r 185 "$line"; el=$(( $(ms) - s0 ))
     rest=$(( MIN*1000 - el )); [ $rest -gt 0 ] && sleep $(perl -e "print $rest/1000")

@@ -8,7 +8,8 @@ D="$(cd "$(dirname "$0")" && pwd)"; A="$*"
 . "$D/stage.sh"
 ms(){ perl -MTime::HiRes=time -e 'printf "%d", time*1000'; }
 t0=$(ms)
-if [ -f "$A" ]; then F="$A"; else
+if [ -f "$A" ]; then F="$(cd "$(dirname "$A")" && pwd)/$(basename "$A")"   # file:// needs the full path
+else
   # A document must match more than half of the meaningful words asked for; otherwise open nothing.
   W=""; NW=0
   for w in $(printf '%s' "$A" | tr 'A-Z' 'a-z' | tr -cs 'a-z0-9' ' '); do
