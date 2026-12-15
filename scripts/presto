@@ -24,10 +24,25 @@ on run argv
   end try
   tell application "Safari"
     activate
+    set oldIDs to id of every window
     make new document with properties {URL:(item 1 of argv)}
-    set wid to id of front window
-    set bounds of window id wid to sb
-    return wid
+    -- The new window can take a moment to reach the front, so find it by its page.
+    repeat 100 times
+      repeat with w in (get id of every window)
+        set wid to contents of w
+        if oldIDs does not contain wid then
+          try
+            if URL of current tab of window id wid is (item 1 of argv) then
+              set bounds of window id wid to sb
+              set index of window id wid to 1
+              return wid
+            end if
+          end try
+        end if
+      end repeat
+      delay 0.05
+    end repeat
+    return ""
   end tell
 end run
 EOS

@@ -1,5 +1,6 @@
 """No Safari, no sound. Run: python3 -m unittest discover -s tests -p 'test_offline.py' -v"""
 import json
+import os
 import subprocess
 import time
 import unittest
@@ -112,6 +113,46 @@ class StartingTheStage(Base):
     def test_presto_does_not_say_cadabra(self):
         self.box.run("presto")
         self.assertNotIn("cadabra", self.said())
+
+
+class OpeningTheStage(Base):
+    """presto must remember the window it made, not whichever window is in front."""
+
+    def test_the_stage_is_found_by_its_page(self):
+        self.box.fake_stage()
+        self.box.run("presto")
+        sent = self.box.read(self.box.calls)
+        self.assertNotIn("id of front window", sent)
+        self.assertIn("oldIDs does not contain", sent)
+
+    def test_the_opening_script_compiles(self):
+        script = (SRC / "presto").read_text().split("<<'EOS' 2>/dev/null\n", 1)[1].split("\nEOS\n", 1)[0]
+        source, out = self.box.root / "open.applescript", self.box.root / "open.scpt"
+        source.write_text(script)
+        r = subprocess.run(["osacompile", "-o", str(out), str(source)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class ShortPathsAndSlides(Base):
+
+    def setUp(self):
+        super().setUp()
+        self.box.fake_stage()
+
+    def test_behold_turns_a_short_path_into_a_full_one(self):
+        self.box.add_report("short.html", "Short", ["One"], folder=self.box.d)
+        cwd = os.getcwd()
+        self.addCleanup(os.chdir, cwd)
+        os.chdir(self.box.home)
+        self.box.run("behold", "predigestation/short.html")
+        self.assertIn(f"file://{self.box.d}/short.html?pdk=", self.box.read(self.box.calls))
+
+    def test_present_turns_slides_only_on_the_stage_window(self):
+        r = self.box.add_report("two.html", "Two", ["One", "Two"])
+        self.box.run("present", str(r), "0", settle=2.5)
+        sent = self.box.read(self.box.calls)
+        self.assertNotIn("first window whose", sent)
+        self.assertIn('current tab of window id 42 to "file://' + str(self.box.d) + '/presenter.html#1"', sent)
 
 
 class Replying(Base):

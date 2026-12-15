@@ -26,8 +26,13 @@ def window_ids():
 
 
 def new_window(url):
-    return int(osa('on run argv\ntell application "Safari"\nmake new document with properties '
-                   '{URL:item 1 of argv}\nset i to id of front window\nend tell\ndelay 0.6\nreturn i\nend run', url))
+    # Not "front window": the new one can take a moment to get there.
+    return int(osa('on run argv\ntell application "Safari"\nset oldIDs to id of every window\n'
+                   'make new document with properties {URL:item 1 of argv}\ndelay 0.6\n'
+                   'repeat with w in (get id of every window)\n'
+                   'if oldIDs does not contain (contents of w) then\n'
+                   'if URL of current tab of window id (contents of w) is (item 1 of argv) then return contents of w\n'
+                   'end if\nend repeat\nend tell\nerror "no new window"\nend run', url))
 
 
 def urls(wid):

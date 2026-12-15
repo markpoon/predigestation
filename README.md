@@ -141,7 +141,7 @@ Each chart is `<figure data-say="Headline to speak">` containing an inline SVG, 
 
 ## Day and night theme
 
-The stage is light from 07:00 to 19:00 by the computer's clock and dark otherwise. No location is used. To change the hours, edit `isDay` in `stage.html`, `stage2.html` and `present`.
+The stage and presentations follow the Mac's appearance, light or dark. To have them turn dark when it gets dark where you are, set System Settings, Appearance to **Auto**: macOS works out the time of sunset, and predigestation never reads your location.
 
 ## Files written while running
 

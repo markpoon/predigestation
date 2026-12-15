@@ -35,7 +35,7 @@ Timings are Mac side only: from the command starting to the screen changing. The
 
 - Voice: macOS Daniel, 185 words per minute, short pauses. Planned (not in the code yet): Music ducks to 15% while speaking and is restored, even if speech fails.
 - Type: Helvetica Neue bold. Flashed words are in capitals without punctuation (`speak`), and appear 0.15 s ahead of the voice.
-- Background, night (19:00 to 07:00, by the laptop's own clock): a dark gradient glowing from the top left, more black than grey.
+- Background, night (when the Mac is in dark appearance): a dark gradient glowing from the top left, more black than grey.
 - Background, day: a light gradient glowing from the top right, with dark text.
 - When a reply offers a list, the spoken line ends by asking about the first item. Speech only, never on screen or in reports.
 - One stage window at a time. The word flash (`stage.html`), live charts (`stage2.html`) and the presented document all load in that same single tab; anything extra is closed after every action.
